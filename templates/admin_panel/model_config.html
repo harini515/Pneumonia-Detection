@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Model Configuration{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h3 class="mb-4">Model Configuration</h3>
+    
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">New Configuration</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Configuration Name</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Architecture</label>
+                            <select name="architecture" class="form-select" required>
+                                <option value="simple">Simple CNN</option>
+                                <option value="resnet">ResNet-18</option>
+                                <option value="hybrid">Hybrid CNN+ViT</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Learning Rate</label>
+                            <input type="number" name="learning_rate" class="form-control" 
+                                   value="0.001" step="0.0001" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Batch Size</label>
+                            <input type="number" name="batch_size" class="form-control" 
+                                   value="32" min="1" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Epochs</label>
+                            <input type="number" name="epochs" class="form-control" 
+                                   value="20" min="1" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">Save Configuration</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-7">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Saved Configurations</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Architecture</th>
+                                <th>LR</th>
+                                <th>Batch</th>
+                                <th>Epochs</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cfg in configs %}
+                            <tr>
+                                <td>{{ cfg.name }}</td>
+                                <td><span class="badge bg-info">{{ cfg.get_architecture_display }}</span></td>
+                                <td>{{ cfg.learning_rate }}</td>
+                                <td>{{ cfg.batch_size }}</td>
+                                <td>{{ cfg.epochs }}</td>
+                                <td>
+                                    {% if cfg.is_active %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center">No configurations yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

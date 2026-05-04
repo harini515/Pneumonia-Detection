@@ -1,0 +1,86 @@
+/* Custom styles for Pneumonia Detection System */
+
+:root {
+    --primary-color: #667eea;
+    --secondary-color: #764ba2;
+    --success-color: #48bb78;
+    --danger-color: #f56565;
+    --warning-color: #ed8936;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border: none;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.card {
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.table {
+    background: white;
+    border-radius: 8px;
+}
+
+.alert {
+    border-radius: 8px;
+}
+
+.img-fluid {
+    border-radius: 8px;
+}
+
+/* Dashboard cards */
+.dashboard-card {
+    padding: 20px;
+    margin: 10px 0;
+}
+
+/* Upload area */
+.upload-area {
+    border: 2px dashed #ddd;
+    padding: 40px;
+    text-align: center;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.upload-area:hover {
+    border-color: var(--primary-color);
+    background-color: #f0f4ff;
+}
+
+/* Result page */
+.result-badge {
+    font-size: 1.2rem;
+    padding: 10px 20px;
+}
+
+.confidence-bar {
+    height: 30px;
+    background: linear-gradient(90deg, var(--success-color), var(--warning-color));
+    border-radius: 15px;
+}

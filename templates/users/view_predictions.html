@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block title %}All Predictions{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2><i class="fas fa-chart-line"></i> All Predictions</h2>
+    
+    <div class="card shadow">
+        <div class="card-body">
+            <table class="table table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Image</th>
+                        <th>Status</th>
+                        <th>Type</th>
+                        <th>Confidence</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prediction in predictions %}
+                    <tr>
+                        <td>{{ prediction.id }}</td>
+                        <td>{{ prediction.user.username }}</td>
+                        <td>
+                            <img src="{{ prediction.image.url }}" style="width: 50px; height: 50px; object-fit: cover;" class="rounded">
+                        </td>
+                        <td>
+                            {% if prediction.status == 'normal' %}
+                                <span class="badge bg-success">{{ prediction.get_status_display }}</span>
+                            {% else %}
+                                <span class="badge bg-danger">{{ prediction.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ prediction.get_pneu_type_display }}</td>
+                        <td>{{ prediction.confidence|floatformat:0 }}%</td>
+                        <td>{{ prediction.created_at|date:"M d, Y H:i" }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'result' prediction.id %}" class="btn btn-primary btn-sm">View</a>
+                                <form method="post" action="{% url 'delete_prediction_admin' prediction.id %}" class="d-inline" onsubmit="return confirm('Delete?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center">No predictions</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a href="{% url 'admin_panel' %}" class="btn btn-secondary">← Back</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="container mt-5 text-center">
+  <h1 class="mb-3">AI Pneumonia Detection</h1>
+  <p class="lead">Upload chest X-rays and get automated pneumonia detection with Grad-CAM explainability.</p>
+  {% if user.is_authenticated %}
+    <a href="{% url 'upload_xray' %}" class="btn btn-primary btn-lg mt-3">Upload X-ray</a>
+  {% else %}
+    <a href="{% url 'login' %}" class="btn btn-primary btn-lg mt-3">Login to start</a>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <div class="col-md-12">
+            <h2 class="mb-4">
+                <i class="fas fa-user-circle text-primary"></i> My Profile
+            </h2>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row">
+        <!-- Left Column - Profile Info -->
+        <div class="col-md-4">
+            <div class="card shadow mb-4">
+                <div class="card-body text-center">
+                    <div class="avatar bg-primary bg-opacity-10 text-primary rounded-circle mx-auto mb-3" 
+                         style="width: 120px; height: 120px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-user fa-4x"></i>
+                    </div>
+                    <h4 class="mb-1">{{ user.username }}</h4>
+                    <p class="text-muted mb-2">{{ user.email }}</p>
+                    {% if user.is_staff %}
+                        <span class="badge bg-warning text-dark">
+                            <i class="fas fa-shield-alt"></i> Admin
+                        </span>
+                    {% else %}
+                        <span class="badge bg-primary">
+                            <i class="fas fa-user"></i> User
+                        </span>
+                    {% endif %}
+                    <hr>
+                    <div class="text-start">
+                        <p class="mb-2">
+                            <i class="fas fa-calendar text-primary"></i> 
+                            <strong>Joined:</strong> {{ user.date_joined|date:"M d, Y" }}
+                        </p>
+                        <p class="mb-2">
+                            <i class="fas fa-clock text-info"></i> 
+                            <strong>Last Login:</strong> {{ user.last_login|date:"M d, Y H:i" }}
+                        </p>
+                        <p class="mb-0">
+                            <i class="fas fa-check-circle text-success"></i> 
+                            <strong>Status:</strong> Active
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Card -->
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="fas fa-chart-bar"></i> Statistics</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Total Scans</span>
+                            <strong>{{ total_predictions }}</strong>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-primary" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Normal</span>
+                            <strong class="text-success">{{ normal_count }}</strong>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            {% widthratio normal_count total_predictions 100 as normal_pct %}
+                            <div class="progress-bar bg-success" style="width: {{ normal_pct }}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Pneumonia</span>
+                            <strong class="text-danger">{{ pneumonia_count }}</strong>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            {% widthratio pneumonia_count total_predictions 100 as pneumonia_pct %}
+                            <div class="progress-bar bg-danger" style="width: {{ pneumonia_pct }}%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <small class="text-muted">
+                            {{ bacterial_count }} bacterial · {{ viral_count }} viral
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Edit Profile -->
+        <div class="col-md-8">
+            <!-- Edit Profile Form -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-edit"></i> Edit Profile</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'update_profile' %}">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">First Name</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="first_name" 
+                                       value="{{ user.first_name }}"
+                                       placeholder="Enter first name">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Last Name</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       name="last_name" 
+                                       value="{{ user.last_name }}"
+                                       placeholder="Enter last name">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" 
+                                   class="form-control" 
+                                   name="email" 
+                                   value="{{ user.email }}"
+                                   placeholder="Enter email">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   value="{{ user.username }}"
+                                   disabled>
+                            <small class="text-muted">Username cannot be changed</small>
+                        </div>
+                        <button type="submit" class="btn btn-info">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Change Password -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-key"></i> Change Password</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'change_password' %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Current Password</label>
+                            <input type="password" 
+                                   class="form-control" 
+                                   name="current_password" 
+                                   required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">New Password</label>
+                            <input type="password" 
+                                   class="form-control" 
+                                   name="new_password" 
+                                   required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Confirm New Password</label>
+                            <input type="password" 
+                                   class="form-control" 
+                                   name="confirm_password" 
+                                   required>
+                        </div>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-lock"></i> Change Password
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_predictions %}
+                        <div class="list-group">
+                            {% for pred in recent_predictions %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        {% if pred.status == 'normal' %}
+                                            <span class="badge bg-success">Normal</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Pneumonia</span>
+                                        {% endif %}
+                                        <span class="ms-2">{{ pred.get_pneu_type_display }}</span>
+                                        <small class="text-muted ms-2">{{ pred.confidence|floatformat:0 }}% confident</small>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted">{{ pred.created_at|date:"M d, Y H:i" }}</small>
+                                        <a href="{% url 'result' pred.id %}" class="btn btn-sm btn-outline-primary ms-2">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center mb-0">No activity yet</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

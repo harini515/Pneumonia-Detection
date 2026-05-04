@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="container mt-5">
+  <h3>Admin Dashboard</h3>
+  <div class="row mt-4">
+    <div class="col-md-4">
+      <div class="card text-center">
+        <div class="card-body">
+          <h4>{{ total_users }}</h4>
+          <p>Users</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-center">
+        <div class="card-body">
+          <h4>{{ total_preds }}</h4>
+          <p>Predictions</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-center">
+        <div class="card-body">
+          <h4>{{ pneumonia_cases }}</h4>
+          <p>Pneumonia Cases</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

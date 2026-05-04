@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Analysis Result{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-12">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <h2 class="mb-4">
+                <i class="fas fa-chart-line"></i> Prediction Result
+            </h2>
+
+            <div class="row">
+                <!-- X-Ray Image -->
+                <div class="col-md-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">X-Ray Image</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <img src="{{ prediction.image.url }}" 
+                                 class="img-fluid rounded shadow" 
+                                 alt="X-ray"
+                                 style="max-height: 500px;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results -->
+                <div class="col-md-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header 
+                            {% if prediction.status == 'normal' %}
+                                bg-success
+                            {% else %}
+                                bg-warning
+                            {% endif %}
+                            text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-stethoscope"></i> Analysis Results
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-bordered">
+                                <tbody>
+                                    <tr>
+                                        <th width="40%">Status:</th>
+                                        <td>
+                                            <span class="badge 
+                                                {% if prediction.status == 'normal' %}
+                                                    bg-success
+                                                {% else %}
+                                                    bg-danger
+                                                {% endif %}
+                                                fs-6">
+                                                {{ prediction.get_status_display|upper }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Type:</th>
+                                        <td>
+                                            <strong>{{ prediction.get_pneu_type_display|title }}</strong>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Confidence:</th>
+                                        <td>
+                                            <strong style="font-size: 1.2em;">
+                                                {{ prediction.confidence|floatformat:0 }}%
+                                            </strong>
+                                            <div class="progress mt-2" style="height: 20px;">
+                                                <div class="progress-bar 
+                                                    {% if prediction.confidence > 80 %}
+                                                        bg-success
+                                                    {% elif prediction.confidence > 60 %}
+                                                        bg-warning
+                                                    {% else %}
+                                                        bg-danger
+                                                    {% endif %}"
+                                                    role="progressbar"
+                                                    style="width: {{ prediction.confidence }}%;">
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Created:</th>
+                                        <td>{{ prediction.created_at|date:"M d, Y H:i" }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- Warning Message -->
+                            <div class="alert alert-info mt-3">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Disclaimer:</strong> This is an AI-assisted analysis. 
+                                Please consult a qualified radiologist for final medical diagnosis.
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-grid gap-2 mt-4">
+                                <a href="{% url 'download_report' prediction.id %}" 
+                                   class="btn btn-primary">
+                                    <i class="fas fa-download"></i> Download Report
+                                </a>
+                                <a href="{% url 'history' %}" 
+                                   class="btn btn-outline-secondary">
+                                    <i class="fas fa-history"></i> View History
+                                </a>
+                                <a href="{% url 'upload_xray' %}" 
+                                   class="btn btn-outline-primary">
+                                    <i class="fas fa-upload"></i> Upload Another X-Ray
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
